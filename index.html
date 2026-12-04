@@ -4483,8 +4483,9 @@ function world(dt){
  ISS.forEach((s,k)=>{const [x,y,z]=A.project(s.c);const ok=z<1&&x>-.05&&x<1.05&&y>-.05&&y<1.05;s.px=x*Wd;s.py=y*Hd;s.vis=ok;
   dms[k].style.visibility=ok?'':'hidden';tf(dms[k],s.px,s.py);
   const near=ok&&Math.hypot(s.px-ret_.x*Wd,s.py-ret_.y*Hd)<Wd*.035;dms[k].classList.toggle('near',near);
-  if(s.shift&&s.kind==='bad'&&A.st.dims&&ok&&openK!==k){const c=s.c,x0=c[0]-.55;const p=A.project([x0,c[1],c[2]]),q=A.project([x0+s.shift[0],c[1]+s.shift[1],c[2]+s.shift[2]]);
-   if(p[2]<1){const X=p[0]*Wd,Y1=p[1]*Hd,X2=q[0]*Wd,Y2=q[1]*Hd;svg+=`<g stroke="#ff6961" stroke-width="1.5" fill="none"><path d="M${X} ${Y1}L${X2} ${Y2}"/><path d="M${X-5} ${Y1}H${X+5}M${X2-5} ${Y2}H${X2+5}"/></g>`;
+  if(s.shift&&s.kind==='bad'&&s.unit==='mm'&&A.st.dims&&ok&&openK!==k){const c=s.c,ax=s.ax||[1,0,0],o=.4,b=[c[0]+ax[0]*o,c[1]+ax[1]*o,c[2]+ax[2]*o];const p=A.project(b),q=A.project([b[0]+s.shift[0],b[1]+s.shift[1],b[2]+s.shift[2]]);
+   if(p[2]<1){const X=p[0]*Wd,Y1=p[1]*Hd,X2=q[0]*Wd,Y2=q[1]*Hd;const pa=A.project([b[0]+ax[0]*.15,b[1],b[2]+ax[2]*.15]);let ux=pa[0]*Wd-X,uy=pa[1]*Hd-Y1;const ul=Math.hypot(ux,uy)||1;ux=ux/ul*9;uy=uy/ul*9;
+    svg+=`<g stroke="#ff6961" stroke-width="1.5" fill="none" stroke-linecap="round"><path d="M${X} ${Y1}L${X2} ${Y2}"/><path d="M${X-ux} ${Y1-uy}L${X+ux} ${Y1+uy}M${X2-ux} ${Y2-uy}L${X2+ux} ${Y2+uy}"/></g><circle cx="${X}" cy="${Y1}" r="2" fill="#fff"/>`;
     const t=document.getElementById('dt'+k);if(t){t.style.opacity='1';tf(t,X+9,(Y1+Y2)/2)}}}
   else{const t=document.getElementById('dt'+k);if(t)t.style.opacity='0'}
  });
@@ -4507,7 +4508,7 @@ function updMap(){mapw.setAttribute('transform',`translate(50 56) rotate(${(P.ya
 async function boot(){
  u8=new Uint8Array(await (await fetch('model.glb')).arrayBuffer());
  A=await ATOM.init({real:document.getElementById('r'),holo:document.getElementById('h'),glb:u8.buffer,meta:META,cam:{"fov": 64, "p": [1.6, 1.65, 13.2], "t": [6, 2.05, 9], "lamps": [[3.2, 2.4, 10.6, 3.5], [6.2, 2.4, 11.8, 3]]},issues:[{"el": 866, "shift": [0, -0.045, 0]}, {"el": 844, "shift": [0, -0.022, 0]}, {"el": 11, "shift": [0, 0, 0.004]}, {"el": 756, "missing": true}, {"el": 757, "missing": true}, {"el": 760, "missing": true}]});
- A.st.dims=true;ISS.forEach(s=>{s.c=A.center(s.el[0])});
+ A.st.dims=true;ISS.forEach(s=>{s.c=A.center(s.el[0]);const m=A.meta[s.el[0]].b,d=[m[1][0]-m[0][0],m[1][1]-m[0][1],m[1][2]-m[0][2]];const i=d.indexOf(Math.max(...d));s.ax=i===0?[1,0,0]:i===1?[0,0,-1]:[0,1,0]});
  P.p=A.camera.position.toArray();P.yaw=A.camera.rotation.y;P.pitch=A.camera.rotation.x;
  v.classList.add('ready');document.querySelector('.load').classList.add('off');requestAnimationFrame(tick);
  setTimeout(()=>document.getElementById('hint').classList.add('on'),1200);
